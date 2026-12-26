@@ -1361,13 +1361,9 @@ LoadAtlasLootModule = function(abc)
                 local contentName = contentTypes[contentIndex][1]
                 local icon
                 if isCraftingModule then
-                    local professionIcons = {
-                        [1] = "Interface\\Icons\\Trade_Alchemy",
-                        [2] = "Interface\\Icons\\Trade_Mining",
-                        [3] = "Interface\\Icons\\Trade_Cooking",
-                        [4] = "Interface\\Icons\\INV_Misc_Book_09",
-                    }
-                    icon = professionIcons[contentIndex]
+                    -- The crafting content type is shared by every profession;
+                    -- use a neutral group icon and assign profession icons to each row below.
+                    icon = "Interface\\Icons\\INV_Misc_Book_09"
                 else
                     local moduleIcons = {
                         AtlasLootClassic_DungeonsAndRaids = {
@@ -1434,21 +1430,28 @@ LoadAtlasLootModule = function(abc)
             -- add ini
             local entryIcon = loadedContent[groupKey]._entryIcon
             if db.selected[1] == "AtlasLootClassic_Crafting" then
+                -- Crafting module keys include client suffixes such as "Wrath"
+                -- (for example AlchemyWrath), so normalize the key before lookup.
                 local professionIcons = {
-                    Alchemy = "Interface\\Icons\\Trade_Alchemy",
-                    Blacksmithing = "Interface\\Icons\\Trade_BlackSmithing",
-                    Enchanting = "Interface\\Icons\\Trade_Enchanting",
-                    Engineering = "Interface\\Icons\\Trade_Engineering",
-                    Tailoring = "Interface\\Icons\\Trade_Tailoring",
-                    Leatherworking = "Interface\\Icons\\Trade_LeatherWorking",
-                    Mining = "Interface\\Icons\\Trade_Mining",
-                    Skinning = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01",
-                    Herbalism = "Interface\\Icons\\Trade_Herbalism",
-                    Cooking = "Interface\\Icons\\INV_Misc_Food_15",
-                    FirstAid = "Interface\\Icons\\Spell_Holy_SealOfSacrifice",
-                    Fishing = "Interface\\Icons\\Trade_Fishing",
+                    alchemy = "Interface\\Icons\\Trade_Alchemy",
+                    blacksmithing = "Interface\\Icons\\Trade_BlackSmithing",
+                    enchanting = "Interface\\Icons\\Trade_Engraving",
+                    engineering = "Interface\\Icons\\Trade_Engineering",
+                    tailoring = "Interface\\Icons\\Trade_Tailoring",
+                    leatherworking = "Interface\\Icons\\Trade_Leatherworking",
+                    mining = "Interface\\Icons\\Trade_Mining",
+                    skinning = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01",
+                    herbalism = "Interface\\Icons\\Spell_Nature_NatureTouchGrow",
+                    cooking = "Interface\\Icons\\INV_Misc_Food_15",
+                    firstaid = "Interface\\Icons\\Spell_Holy_SealOfSacrifice",
+                    fishing = "Interface\\Icons\\Trade_Fishing",
+                    jewelcrafting = "Interface\\Icons\\INV_Misc_Gem_01",
+                    inscription = "Interface\\Icons\\INV_Inscription_Tradeskill01",
                 }
-                entryIcon = professionIcons[content] or entryIcon
+                local professionKey = tostring(content):lower()
+                professionKey = professionKey:gsub("wrath$", ""):gsub("bcc$", ""):gsub("classic$", "")
+                professionKey = professionKey:gsub("[^%a]", "")
+                entryIcon = professionIcons[professionKey] or entryIcon
             elseif db.selected[1] == "AtlasLootClassic_Factions" then
                 local factionName = tostring(moduleData[content]:GetName() or ""):lower()
                 if factionName:find("horde", 1, true) then
@@ -2086,11 +2089,12 @@ function GUI:Create()
     frame.gameVersionLogo:SetTexture(538639)
     frame.gameVersionLogo:SetPoint("CENTER", frame.gameVersionButton, "CENTER")
     frame.gameVersionButton.texture = frame.gameVersionLogo
-    -- Set a safe size before the first frame is shown; the option refresh may
-    -- run later, but must never expose the texture's intrinsic oversized size.
-    frame.gameVersionLogo:SetSize(58, 29)
+    -- Keep the expansion logo size user-configurable from AtlasLoot settings.
+    local initialExpansionIconSize = tonumber(db and db.expansionIconSize) or 58
+    frame.gameVersionLogo:SetSize(initialExpansionIconSize, initialExpansionIconSize * 0.5)
     function GUI.RefreshExpansionIconSize()
-        local size = 58
+        local size = tonumber(db and db.expansionIconSize) or 58
+        size = math.max(24, math.min(64, size))
         if GUI.frame and GUI.frame.gameVersionButton and GUI.frame.gameVersionLogo then
             GUI.frame.gameVersionLogo:SetSize(size, size * 0.5)
             GUI.frame.gameVersionButton:SetSize(64, 32)
