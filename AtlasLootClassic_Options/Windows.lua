@@ -148,8 +148,8 @@ Options.config.args.windows.args.main = {
 					type = "range",
 					name = AL["Expansion logo size"],
 					desc = AL["Adjust the size of the expansion selector logo at the top of the AtlasLoot window."],
-					min = 24, max = 64, step = 2,
-					get = function() return tonumber(AtlasLoot.db.GUI.expansionIconSize) or 58 end,
+					min = 24, max = 80, step = 2,
+					get = function() return tonumber(AtlasLoot.db.GUI.expansionIconSize) or 70 end,
 					set = function(_, value)
 						AtlasLoot.db.GUI.expansionIconSize = value
 						AtlasLoot.GUI.RefreshExpansionIconSize()
