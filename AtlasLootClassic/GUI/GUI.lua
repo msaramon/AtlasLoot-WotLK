@@ -2088,9 +2088,9 @@ function GUI:Create()
     frame.gameVersionButton.texture = frame.gameVersionLogo
     -- Set a safe size before the first frame is shown; the option refresh may
     -- run later, but must never expose the texture's intrinsic oversized size.
-    frame.gameVersionLogo:SetSize(48, 24)
+    frame.gameVersionLogo:SetSize(58, 29)
     function GUI.RefreshExpansionIconSize()
-        local size = 48
+        local size = 58
         if GUI.frame and GUI.frame.gameVersionButton and GUI.frame.gameVersionLogo then
             GUI.frame.gameVersionLogo:SetSize(size, size * 0.5)
             GUI.frame.gameVersionButton:SetSize(64, 32)
