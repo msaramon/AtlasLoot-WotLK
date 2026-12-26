@@ -2034,7 +2034,7 @@ function GUI:Create()
     frame.titleFrame.version:SetFont(_G["SystemFont_Tiny"]:GetFont(), 12)
     frame.titleFrame.version:SetJustifyH("RIGHT")
     frame.titleFrame.version:SetJustifyV("BOTTOM")
-    frame.titleFrame.version:SetText("V6.1.1 forked by saramon")
+    frame.titleFrame.version:SetText("V6.1.2 forked by saramon")
 
     frame.titleFrame.newVersion = frame.titleFrame:CreateFontString(nil, "ARTWORK")
     frame.titleFrame.newVersion:SetPoint("LEFT", frame.titleFrame, "LEFT", 5, 1)
