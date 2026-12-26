@@ -2090,14 +2090,14 @@ function GUI:Create()
     frame.gameVersionLogo:SetPoint("CENTER", frame.gameVersionButton, "CENTER")
     frame.gameVersionButton.texture = frame.gameVersionLogo
     -- Keep the expansion logo size user-configurable from AtlasLoot settings.
-    local initialExpansionIconSize = tonumber(db and db.expansionIconSize) or 58
+    local initialExpansionIconSize = tonumber(db and db.expansionIconSize) or 70
     frame.gameVersionLogo:SetSize(initialExpansionIconSize, initialExpansionIconSize * 0.5)
     function GUI.RefreshExpansionIconSize()
-        local size = tonumber(db and db.expansionIconSize) or 58
-        size = math.max(24, math.min(64, size))
+        local size = tonumber(db and db.expansionIconSize) or 70
+        size = math.max(24, math.min(80, size))
         if GUI.frame and GUI.frame.gameVersionButton and GUI.frame.gameVersionLogo then
             GUI.frame.gameVersionLogo:SetSize(size, size * 0.5)
-            GUI.frame.gameVersionButton:SetSize(64, 32)
+            GUI.frame.gameVersionButton:SetSize(size + 6, size * 0.5 + 6)
         end
     end
     GUI.RefreshExpansionIconSize()
