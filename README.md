@@ -104,6 +104,6 @@ Thanks also to the developers of ClassicAPI for providing compatibility function
 
 ## License
 
-The inherited addon metadata identifies the project as **GPL v2**.
+This project is distributed under the **GNU General Public License, version 2 (GPL-2.0)**.
 
-Original license notices and copyright information should be preserved. Please refer to the included license file for the applicable license terms.
+See the [LICENSE](LICENSE) file in the root directory for the full license text.
