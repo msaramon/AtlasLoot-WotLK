@@ -335,6 +335,7 @@ local T10_SET = {
     --ContentPhaseBC = 6,
     IgnoreAsSource = true,
     [VENDOR_DIFF] = {
+        diffName = "251",
         { 1,  3000884 },   -- Warlock
         { 3,  3000885 },   -- Priest / Heal
         { 4,  3000886 },   -- Priest / Shadow
@@ -356,6 +357,7 @@ local T10_SET = {
         { 28, 3000900 },   -- Paladin / DD
     },
     [T10_1_DIFF] = {
+        diffName = "264",
         { 1,  3250884 },   -- Warlock
         { 3,  3250885 },   -- Priest / Heal
         { 4,  3250886 },   -- Priest / Shadow
@@ -377,6 +379,7 @@ local T10_SET = {
         { 28, 3250900 },   -- Paladin / DD
     },
     [T10_2_DIFF] = {
+        diffName = "277",
         { 1,  3251884 },   -- Warlock
         { 3,  3251885 },   -- Priest / Heal
         { 4,  3251886 },   -- Priest / Shadow
