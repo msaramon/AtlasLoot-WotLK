@@ -1777,6 +1777,12 @@ end
 function GUI.Init()
     db = AtlasLoot.db.GUI
 
+    -- Upgrade the previous test-build default (58) to the new default (70).
+    -- Values other than the old default are preserved if the user customized it.
+    if db.expansionIconSize == nil or db.expansionIconSize == 58 then
+        db.expansionIconSize = 70
+    end
+
     -- Apply an opaque, dark default skin even to profiles created by older
     -- versions. Keep font settings/colors untouched (white text remains white).
     local function SetDarkOpaque(color, r, g, b)
