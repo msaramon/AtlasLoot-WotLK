@@ -240,7 +240,7 @@ function Prof.Refresh(button)
 			end
 		end
 		--Profession.GetPhaseTextureForSpellID(spellID)
-		button.icon:SetTexture(itemTexture or Profession.GetIcon(button.SpellID) or spellTexture)
+		button.icon:SetTexture(Profession.GetIcon(button.SpellID) or itemTexture or spellTexture)
 	end
 
 end
