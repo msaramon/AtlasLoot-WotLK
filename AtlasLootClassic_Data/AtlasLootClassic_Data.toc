@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Author: Jdi
-## Version: v6.1.1
+## Version: v6.1.2
 ## OptionalDeps: AtlasLootClassic
 
 ## Title: AtlasLootClassic |cFF33FFBDWotLK|r |cFFFF0000[Data]|r
