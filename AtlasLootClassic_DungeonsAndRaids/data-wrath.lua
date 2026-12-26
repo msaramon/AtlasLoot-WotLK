@@ -28,9 +28,9 @@ local RAID25_DIFF = data:AddDifficulty("25RAID")
 local RAID10H_DIFF = data:AddDifficulty("10RAIDH") -- just for sorting here :)
 local RAID25H_DIFF = data:AddDifficulty("25RAIDH") -- just for sorting here :)
 
-local VENDOR_DIFF = data:AddDifficulty(AL["Vendor"], "vendor", 0)
-local T10_1_DIFF = data:AddDifficulty(AL["10H / 25 / 25H"], "T10_1", 0)
-local T10_2_DIFF = data:AddDifficulty(AL["25 Raid Heroic"], "T10_2", 0)
+local VENDOR_DIFF = data:AddDifficulty("251", "vendor", 0)
+local T10_1_DIFF = data:AddDifficulty("264", "T10_1", 0)
+local T10_2_DIFF = data:AddDifficulty("277", "T10_2", 0)
 
 
 local NORMAL_ITTYPE = data:AddItemTableType("Item", "Item")
