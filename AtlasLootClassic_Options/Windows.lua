@@ -143,6 +143,18 @@ Options.config.args.windows.args.main = {
 						AtlasLoot.GUI.RefreshFonts("title")
 					end,
 				},
+				expansionIconSize = {
+					order = 8,
+					type = "range",
+					name = AL["Expansion logo size"],
+					desc = AL["Adjust the size of the expansion selector logo at the top of the AtlasLoot window."],
+					min = 24, max = 64, step = 2,
+					get = function() return tonumber(AtlasLoot.db.GUI.expansionIconSize) or 58 end,
+					set = function(_, value)
+						AtlasLoot.db.GUI.expansionIconSize = value
+						AtlasLoot.GUI.RefreshExpansionIconSize()
+					end,
+				},
 			},
 		},
 		contentTopBar = {
