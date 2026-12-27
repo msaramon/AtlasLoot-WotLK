@@ -1367,10 +1367,10 @@ LoadAtlasLootModule = function(abc)
                 else
                     local moduleIcons = {
                         AtlasLootClassic_DungeonsAndRaids = {
-                            [1] = "Interface\\Icons\\INV_Misc_Key_03",
-                            [2] = "Interface\\Icons\\INV_Misc_Key_10",
-                            [3] = "Interface\\Icons\\INV_Misc_Key_10",
-                            [4] = "Interface\\Icons\\INV_Misc_Key_14",
+                            -- Dungeon rows use their own instance icon below; only raid groups get category icons.
+                            [2] = "Interface\\Icons\\Achievement_Raid_10",
+                            [3] = "Interface\\Icons\\Achievement_Raid_10",
+                            [4] = "Interface\\Icons\\Achievement_Raid_25",
                         },
                         AtlasLootClassic_Collections = {
                             [1] = "Interface\\Icons\\INV_Misc_Coin_01",
@@ -1391,7 +1391,7 @@ LoadAtlasLootModule = function(abc)
                 end
                 if not icon then
                     local fallbackIcons = {
-                        AtlasLootClassic_DungeonsAndRaids = "Interface\\Icons\\INV_Misc_Key_03",
+                        AtlasLootClassic_DungeonsAndRaids = "Interface\\Icons\\INV_Misc_Map_01",
                         AtlasLootClassic_Collections = "Interface\\Icons\\INV_Misc_Bag_10",
                         AtlasLootClassic_Factions = "Interface\\Icons\\INV_Misc_TabardPVP_01",
                         AtlasLootClassic_PvP = "Interface\\Icons\\INV_Misc_Banner_01",
@@ -1405,7 +1405,7 @@ LoadAtlasLootModule = function(abc)
                     info = {
                         name = isCraftingModule and contentName or (GetPhaseMenuName(phase) .. " - " .. contentName),
                         bgColor = contentTypes[contentIndex][2],
-                        icon = icon,
+                        icon = isCraftingModule and icon or nil,
                     }
                 }
             end
@@ -1429,6 +1429,35 @@ LoadAtlasLootModule = function(abc)
             end
             -- add ini
             local entryIcon = loadedContent[groupKey]._entryIcon
+            if db.selected[1] == "AtlasLootClassic_DungeonsAndRaids" then
+                local instanceKey = tostring(content):lower():gsub("[^%a]", "")
+                local instanceIcons = {
+                    ahnkahet = "Interface\\Icons\\Achievement_Dungeon_Ahnkahet",
+                    azjolnerub = "Interface\\Icons\\Achievement_Dungeon_AzjolNerub",
+                    draktharonkeep = "Interface\\Icons\\Achievement_Dungeon_DrakTharon",
+                    gundrak = "Interface\\Icons\\Achievement_Dungeon_Gundrak",
+                    hallsoflightning = "Interface\\Icons\\Achievement_Dungeon_HallsOfLightning",
+                    hallsofstone = "Interface\\Icons\\Achievement_Dungeon_HallsOfStone",
+                    nexus = "Interface\\Icons\\Achievement_Dungeon_Nexus80",
+                    oculus = "Interface\\Icons\\Achievement_Dungeon_Oculus",
+                    cullingofstratholme = "Interface\\Icons\\Achievement_Dungeon_CullingOfStratholme",
+                    utgardekeep = "Interface\\Icons\\Achievement_Dungeon_UtgardeKeep",
+                    utgardepinnacle = "Interface\\Icons\\Achievement_Dungeon_UtgardePinnacle",
+                    violethold = "Interface\\Icons\\Achievement_Dungeon_VioletHold",
+                    naxxramas = "Interface\\Icons\\Achievement_Dungeon_Naxxramas",
+                    obsidiansanctum = "Interface\\Icons\\Achievement_Dungeon_ObsidianSanctum",
+                    eyeofeternity = "Interface\\Icons\\Achievement_Dungeon_EyeOfEternity",
+                    ulduar = "Interface\\Icons\\Achievement_Dungeon_UlduarRaid",
+                    trialofthecrusader = "Interface\\Icons\\Achievement_Dungeon_TrialOfTheCrusader",
+                    onyxiaslair = "Interface\\Icons\\Achievement_Dungeon_OnyxiasLair",
+                    icecrowncitadel = "Interface\\Icons\\Achievement_Dungeon_IcecrownCitadel",
+                    rubysanctum = "Interface\\Icons\\Achievement_Dungeon_RubySanctum",
+                }
+                entryIcon = instanceIcons[instanceKey] or entryIcon
+                if not entryIcon or entryIcon == "Interface\\Icons\\INV_Misc_Map_01" then
+                    entryIcon = "Interface\\Icons\\INV_Misc_Map_01"
+                end
+            end
             if db.selected[1] == "AtlasLootClassic_Crafting" then
                 -- Crafting module keys include client suffixes such as "Wrath"
                 -- (for example AlchemyWrath), so normalize the key before lookup.
