@@ -8,7 +8,7 @@ This project aims to bring AtlasLootClassic functionality to the WoW WotLK 3.3.5
 
 The addon is based on a backport of AtlasLootClassic 3.4.3, which I originally obtained as **version 6.0.0**.
 
-Since then, I have continued working on the addon, fixing issues, adapting functionality to the older client, and introducing improvements. My maintained version has now reached **v6.1.1**.
+Since then, I have continued working on the addon, fixing issues, adapting functionality to the older client, and introducing improvements. My maintained version has now reached **v6.1.3**.
 
 This is an independent, community-driven project. My goal is to keep the addon functional, improve compatibility, and make it available to other WotLK players.
 
@@ -54,6 +54,10 @@ The addon folders included in this repository are:
 
 Install all of these folders together.
 
+## Latest Release
+
+The latest published release is **[AtlasLoot v6.1.3](https://github.com/msaramon/AtlasLoot-WotLK/releases/tag/v6.1.3)**.
+
 ## Bug Reports
 
 Found a bug or something that doesn't work correctly?
@@ -84,7 +88,7 @@ Please check existing issues before creating a new one, so similar suggestions c
 
 This project started from a WotLK 3.3.5a-compatible version of AtlasLoot that I originally obtained as **version 6.0.0**.
 
-I have since continued developing and modifying the addon, bringing my maintained version to **v6.1.1**.
+I have since continued developing and modifying the addon, bringing my maintained version to **v6.1.3**.
 
 The inherited `.toc` files list **Jdi** in the Author field and include credits to Daviesh, Lag, Arith, Cellelach, Asurn, Pernicus, Dynaletik, Snowflame0, and many others.
 
@@ -93,7 +97,7 @@ These original attributions and credits are preserved.
 Unfortunately, the original repository or source link for the version I obtained could not be located, so the exact provenance of that intermediate version remains unverified.
 
 **Current maintainer:** msaramon  
-**Current version:** v6.1.1  
+**Current version:** v6.1.3  
 **Target client:** World of Warcraft WotLK 3.3.5a
 
 ## Acknowledgements
