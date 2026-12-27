@@ -1430,7 +1430,7 @@ LoadAtlasLootModule = function(abc)
             -- add ini
             local entryIcon = loadedContent[groupKey]._entryIcon
             if db.selected[1] == "AtlasLootClassic_DungeonsAndRaids" then
-                local instanceKey = tostring(content):lower():gsub("[^%a]", "")
+                local instanceKey = tostring(content):lower():gsub("[^%a]", ""):gsub("wrath$", ""):gsub("bcc$", ""):gsub("classic$", "")
                 local instanceIcons = {
                     ahnkahet = "Interface\\Icons\\Achievement_Dungeon_Ahnkahet",
                     azjolnerub = "Interface\\Icons\\Achievement_Dungeon_AzjolNerub",
