@@ -126,15 +126,17 @@ local function ClearButtonList()
 end
 
 local function NormalizeModel(m, name)
-	ApplyModelScale(m)
-    local bossOverride = GetBossFrameOverride(name)
-    currentVerticalOffset = bossOverride and bossOverride.z or 0
-	if m.SetPosition then pcall(m.SetPosition, m, 0, 0, currentVerticalOffset) end
-	if m.SetFacing then currentFacing = 0; pcall(m.SetFacing, m, currentFacing) end
-	currentPitch = 0
-	if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
-	if m.SetRotation then pcall(m.SetRotation, m, 0) end
-	CaptureCamera(m)
+    ApplyModelScale(m)
+    local bossPosition = GetBossPositionOverride(name)
+    local positionX = bossPosition and bossPosition.x or 0
+    local positionY = bossPosition and bossPosition.y or 0
+    currentVerticalOffset = bossPosition and bossPosition.z or 0
+    if m.SetPosition then pcall(m.SetPosition, m, positionX, positionY, currentVerticalOffset) end
+    if m.SetFacing then currentFacing = 0; pcall(m.SetFacing, m, currentFacing) end
+    currentPitch = 0
+    if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
+    if m.SetRotation then pcall(m.SetRotation, m, 0) end
+    CaptureCamera(m)
 end
 
 local function ClearModel(m)
