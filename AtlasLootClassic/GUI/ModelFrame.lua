@@ -41,25 +41,23 @@ local function ApplyModelScale(m)
     end
 end
 
--- Per-boss framing overrides. These only affect the model's size and
--- vertical placement inside the preview; NPC IDs and model assets stay intact.
-local BOSS_FRAME_OVERRIDES = {
-    amanitar = { scale = 0.48, z = 0.04 },
-    trollgore = { scale = 0.46, z = 0.04 },
-    theprophettharonja = { scale = 0.46, z = 0.04 },
-    tharonja = { scale = 0.46, z = 0.04 },
-    krystallus = { scale = 0.38, z = 0.06 },
-    meathook = { scale = 0.46, z = 0.04 },
+-- Per-boss position overrides only. Model scale is left to the existing
+-- model-family logic and is not changed for these encounters.
+local BOSS_POSITION_OVERRIDES = {
+    amanitar = { x = 0, y = 0, z = 0.14 },
+    trollgore = { x = 0, y = 0, z = 0.12 },
+    theprophettharonja = { x = 0, y = 0, z = 0.14 },
+    tharonja = { x = 0, y = 0, z = 0.14 },
+    krystallus = { x = 0, y = 0, z = 0.18 },
+    meathook = { x = 0, y = 0, z = 0.12 },
 }
 
-local function GetBossFrameOverride(name)
+local function GetBossPositionOverride(name)
     local bossKey = tostring(name or ""):lower():gsub("[^%a]", "")
-    return BOSS_FRAME_OVERRIDES[bossKey]
+    return BOSS_POSITION_OVERRIDES[bossKey]
 end
 
 local function GetModelBaseScale(info, name)
-    local bossOverride = GetBossFrameOverride(name)
-    if bossOverride then return bossOverride.scale end
     local key = (tostring(info or "") .. " " .. tostring(name or "")):lower()
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
