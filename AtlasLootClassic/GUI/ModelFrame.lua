@@ -41,14 +41,30 @@ local function ApplyModelScale(m)
     end
 end
 
+-- Per-boss position overrides only. Model scale is left to the existing
+-- model-family logic and is not changed for these encounters.
+local BOSS_POSITION_OVERRIDES = {
+    amanitar = { x = 0, y = 0, z = 0.14 },
+    trollgore = { x = 0, y = 0, z = 0.12 },
+    theprophettharonja = { x = 0, y = 0, z = 0.14 },
+    tharonja = { x = 0, y = 0, z = 0.14 },
+    krystallus = { x = 0, y = 0, z = 0.18 },
+    meathook = { x = 0, y = 0, z = 0.12 },
+}
+
+local function GetBossPositionOverride(name)
+    local bossKey = tostring(name or ""):lower():gsub("[^%a]", "")
+    return BOSS_POSITION_OVERRIDES[bossKey]
+end
+
 local function GetModelBaseScale(info, name)
     local key = (tostring(info or "") .. " " .. tostring(name or "")):lower()
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
     -- remains a multiplier and is deliberately not reset by mouse interaction.
-    if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return 0.20 end
-    if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.24 end
-    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return 0.30 end
+    if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return 0.12 end
+    if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.16 end
+    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return 0.19 end
     if key:find("iron giant", 1, true) or key:find("irongiant", 1, true) then return 0.32 end
     if key:find("giant", 1, true) or key:find("titan", 1, true) or key:find("kraken", 1, true) then return 0.34 end
     if key:find("marrowgar", 1, true) or key:find("festergut", 1, true) or key:find("rotface", 1, true) then return 0.46 end
@@ -109,15 +125,18 @@ local function ClearButtonList()
 	end
 end
 
-local function NormalizeModel(m)
-	ApplyModelScale(m)
-	if m.SetPosition then pcall(m.SetPosition, m, 0, 0, 0) end
-	if m.SetFacing then currentFacing = 0; pcall(m.SetFacing, m, currentFacing) end
-	currentPitch = 0
-	currentVerticalOffset = 0
-	if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
-	if m.SetRotation then pcall(m.SetRotation, m, 0) end
-	CaptureCamera(m)
+local function NormalizeModel(m, name)
+    ApplyModelScale(m)
+    local bossPosition = GetBossPositionOverride(name)
+    local positionX = bossPosition and bossPosition.x or 0
+    local positionY = bossPosition and bossPosition.y or 0
+    currentVerticalOffset = bossPosition and bossPosition.z or 0
+    if m.SetPosition then pcall(m.SetPosition, m, positionX, positionY, currentVerticalOffset) end
+    if m.SetFacing then currentFacing = 0; pcall(m.SetFacing, m, currentFacing) end
+    currentPitch = 0
+    if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
+    if m.SetRotation then pcall(m.SetRotation, m, 0) end
+    CaptureCamera(m)
 end
 
 local function ClearModel(m)
@@ -253,7 +272,7 @@ local function RetryCreatureWithCache(m, info, buttonName)
     end
     if hasModel then
         currentBaseScale = GetModelBaseScale(info, buttonName)
-        NormalizeModel(m)
+        NormalizeModel(m, buttonName)
         return true
     end
     if type(path) == "string" then LoadModelPath(m, path) end
@@ -267,13 +286,16 @@ function ModelFrame.ButtonOnClick(self)
 
 	local model = ModelFrame.frame
 	local info = self.displayInfo
-	if model and info ~= nil and ModelFrame.creatureDisplayID ~= info then
+	if model and info ~= nil then
+        currentZoom = 1.0
+        currentFacing, currentPitch, currentVerticalOffset = 0, 0, 0
+        dragging, dragButton = false, nil
 		ClearModel(model)
 		local loaded = TryLoadModel(model, info)
 		if loaded then
 			currentZoom = 1.0
 			currentBaseScale = GetModelBaseScale(info, self.name)
-			NormalizeModel(model)
+			NormalizeModel(model, self.name)
             pendingCreatureRetry = type(info) == "table" and { info = info, name = self.name, elapsed = 0 } or nil
 			ModelFrame.creatureDisplayID = info
 		else

@@ -16,7 +16,7 @@ local SlashCommands = AtlasLoot.SlashCommands
 local AL = AtlasLoot.Locales
 local ALButton = LibStub("LibDBIcon-1.0")
 
-local TT_H_1, TT_H_2 = "|cff00FF00"..AL["AtlasLoot"].."|r", "|cffFFFFFFV6.1.1 forked by saramon|r"
+local TT_H_1, TT_H_2 = "|cff00FF00"..AL["AtlasLoot"].."|r", "|cffFFFFFFV6.1.3 forked by saramon|r"
 local TT_ENTRY = "|cFFCFCFCF%s:|r %s" --|cffFFFFFF%s|r"
 
 

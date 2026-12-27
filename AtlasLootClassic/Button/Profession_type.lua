@@ -240,7 +240,7 @@ function Prof.Refresh(button)
 			end
 		end
 		--Profession.GetPhaseTextureForSpellID(spellID)
-		button.icon:SetTexture(itemTexture or Profession.GetIcon(button.SpellID) or spellTexture)
+		button.icon:SetTexture((button.type ~= "secButton" and itemTexture) or spellTexture or Profession.GetIcon(button.SpellID) or "Interface\\Icons\\INV_Misc_QuestionMark")
 	end
 
 end

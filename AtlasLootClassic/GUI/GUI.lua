@@ -1352,7 +1352,7 @@ LoadAtlasLootModule = function(abc)
             -- Other modules retain the existing phase + content-type grouping.
             local isCraftingModule = db.selected[1] == "AtlasLootClassic_Crafting"
             local phase
-            if not isCraftingModule then
+            if not isCraftingModule and db.selected[1] ~= "AtlasLootClassic_Collections" then
                 phase = GetContentPhaseForMenu(moduleData[content], gameVersion)
             end
             local phaseKey = type(phase) == "number" and tostring(phase) or "unknown"
@@ -1361,20 +1361,16 @@ LoadAtlasLootModule = function(abc)
                 local contentName = contentTypes[contentIndex][1]
                 local icon
                 if isCraftingModule then
-                    local professionIcons = {
-                        [1] = "Interface\\Icons\\Trade_Alchemy",
-                        [2] = "Interface\\Icons\\Trade_Mining",
-                        [3] = "Interface\\Icons\\Trade_Cooking",
-                        [4] = "Interface\\Icons\\INV_Misc_Book_09",
-                    }
-                    icon = professionIcons[contentIndex]
+                    -- The crafting content type is shared by every profession;
+                    -- use a neutral group icon and assign profession icons to each row below.
+                    icon = "Interface\\Icons\\INV_Misc_Book_09"
                 else
                     local moduleIcons = {
                         AtlasLootClassic_DungeonsAndRaids = {
-                            [1] = "Interface\\Icons\\INV_Misc_Key_03",
-                            [2] = "Interface\\Icons\\INV_Misc_Key_10",
-                            [3] = "Interface\\Icons\\INV_Misc_Key_10",
-                            [4] = "Interface\\Icons\\INV_Misc_Key_14",
+                            -- Dungeon rows use their own instance icon below; only raid groups get category icons.
+                            [2] = "Interface\\Icons\\Achievement_Raid_10",
+                            [3] = "Interface\\Icons\\Achievement_Raid_10",
+                            [4] = "Interface\\Icons\\Achievement_Raid_25",
                         },
                         AtlasLootClassic_Collections = {
                             [1] = "Interface\\Icons\\INV_Misc_Coin_01",
@@ -1395,7 +1391,7 @@ LoadAtlasLootModule = function(abc)
                 end
                 if not icon then
                     local fallbackIcons = {
-                        AtlasLootClassic_DungeonsAndRaids = "Interface\\Icons\\INV_Misc_Key_03",
+                        AtlasLootClassic_DungeonsAndRaids = "Interface\\Icons\\INV_Misc_Map_01",
                         AtlasLootClassic_Collections = "Interface\\Icons\\INV_Misc_Bag_10",
                         AtlasLootClassic_Factions = "Interface\\Icons\\INV_Misc_TabardPVP_01",
                         AtlasLootClassic_PvP = "Interface\\Icons\\INV_Misc_Banner_01",
@@ -1407,9 +1403,9 @@ LoadAtlasLootModule = function(abc)
                     _contentIndex = contentIndex,
                     _entryIcon = icon,
                     info = {
-                        name = isCraftingModule and contentName or (GetPhaseMenuName(phase) .. " - " .. contentName),
+                        name = (isCraftingModule or db.selected[1] == "AtlasLootClassic_Collections") and contentName or (GetPhaseMenuName(phase) .. " - " .. contentName),
                         bgColor = contentTypes[contentIndex][2],
-                        icon = icon,
+                        icon = isCraftingModule and icon or nil,
                     }
                 }
             end
@@ -1433,28 +1429,119 @@ LoadAtlasLootModule = function(abc)
             end
             -- add ini
             local entryIcon = loadedContent[groupKey]._entryIcon
-            if db.selected[1] == "AtlasLootClassic_Crafting" then
-                local professionIcons = {
-                    Alchemy = "Interface\\Icons\\Trade_Alchemy",
-                    Blacksmithing = "Interface\\Icons\\Trade_BlackSmithing",
-                    Enchanting = "Interface\\Icons\\Trade_Enchanting",
-                    Engineering = "Interface\\Icons\\Trade_Engineering",
-                    Tailoring = "Interface\\Icons\\Trade_Tailoring",
-                    Leatherworking = "Interface\\Icons\\Trade_LeatherWorking",
-                    Mining = "Interface\\Icons\\Trade_Mining",
-                    Skinning = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01",
-                    Herbalism = "Interface\\Icons\\Trade_Herbalism",
-                    Cooking = "Interface\\Icons\\INV_Misc_Food_15",
-                    FirstAid = "Interface\\Icons\\Spell_Holy_SealOfSacrifice",
-                    Fishing = "Interface\\Icons\\Trade_Fishing",
+            if db.selected[1] == "AtlasLootClassic_DungeonsAndRaids" then
+                local instanceKey = tostring(content):lower():gsub("[^%a]", ""):gsub("wrath$", ""):gsub("bcc$", ""):gsub("classic$", "")
+                local displayKey = tostring(moduleData[content]:GetName(true) or ""):lower():gsub("[^%a]", "")
+                local instanceIcons = {
+                    theoculus = "Interface\\Icons\\Achievement_Dungeon_Nexus80_Heroic",
+                    thenexus = "Interface\\Icons\\Achievement_Dungeon_Nexus80",
+                    thecullingofstratholme = "Interface\\Icons\\Achievement_Dungeon_CoTStratholme_Heroic",
+                    theviolethold = "Interface\\Icons\\Achievement_Dungeon_TheVioletHold_Heroic",
+                    theforgeofsouls = "Interface\\Icons\\achievement_dungeon_icecrown_forgeofsouls",
+                    thepitofsaron = "Interface\\Icons\\achievement_dungeon_icecrown_pitofsaron",
+                    thehallsofreflection = "Interface\\Icons\\achievement_dungeon_icecrown_hallsofreflection",
+                    ahnkahet = "Interface\\Icons\\Achievement_Dungeon_AzjolLowercity_Heroic",
+                    azjolnerub = "Interface\\Icons\\Achievement_Dungeon_AzjolUppercity_Heroic",
+                    draktharonkeep = "Interface\\Icons\\Achievement_Dungeon_Drak'Tharon_Heroic",
+                    gundrak = "Interface\\Icons\\Achievement_Dungeon_Gundrak",
+                    hallsoflightning = "Interface\\Icons\\Achievement_Dungeon_Ulduar80_Heroic",
+                    hallsofstone = "Interface\\Icons\\Achievement_Dungeon_Ulduar77_Heroic",
+                    nexus = "Interface\\Icons\\Achievement_Dungeon_Nexus80",
+                    oculus = "Interface\\Icons\\Achievement_Dungeon_Nexus80_Heroic",
+                    cullingofstratholme = "Interface\\Icons\\Achievement_Dungeon_CoTStratholme_Heroic",
+                    utgardekeep = "Interface\\Icons\\Achievement_Dungeon_UtgardeKeep",
+                    utgardepinnacle = "Interface\\Icons\\Achievement_Dungeon_UtgardePinnacle",
+                    violethold = "Interface\\Icons\\Achievement_Dungeon_TheVioletHold_Heroic",
+                    trialofthechampion = "Interface\\Icons\\INV_Misc_Token_ArgentDawn2",
+                    forgeofsouls = "Interface\\Icons\\achievement_dungeon_icecrown_forgeofsouls",
+                    pitofsaron = "Interface\\Icons\\achievement_dungeon_icecrown_pitofsaron",
+                    hallsofreflection = "Interface\\Icons\\achievement_dungeon_icecrown_hallsofreflection",
+                    naxxramas = "Interface\\Icons\\Achievement_Dungeon_Naxxramas",
+                    obsidiansanctum = "Interface\\Icons\\Ability_Mount_Drake_Twilight",
+                    vaultofarchavon = "Interface\\Icons\\INV_EssenceOfWintergrasp",
+                    theeyeofeternity = "Interface\\Icons\\Achievement_Dungeon_NexusRaid",
+                    eyeofeternity = "Interface\\Icons\\Achievement_Dungeon_NexusRaid",
+                    ulduar = "Interface\\Icons\\INV_Helmet_122",
+                    trialofthecrusader = "Interface\\Icons\\Achievement_Reputation_ArgentChampion",
+                    onyxiaslair = "Interface\\Icons\\Achievement_Boss_Onyxia",
+                    icecrowncitadel = "Interface\\Icons\\Achievement_Zone_IceCrown_01",
+                    rubysanctum = "Interface\\Icons\\Spell_Shadow_Twilight",
                 }
-                entryIcon = professionIcons[content] or entryIcon
+                entryIcon = instanceIcons[displayKey] or instanceIcons[instanceKey] or entryIcon
+                if not entryIcon or entryIcon == "Interface\\Icons\\INV_Misc_Map_01" then
+                    entryIcon = "Interface\\Icons\\INV_Misc_Map_01"
+                end
+            end
+            if db.selected[1] == "AtlasLootClassic_Collections" then
+                local collectionIcons = {
+                    TierSets = "INV_Chest_Cloth_17", DungeonSets = "INV_Chest_Plate_01",
+                    ZGSets = "INV_Misc_Head_Leopard_01", AQSets = "INV_Misc_QirajiCrystal_01",
+                    MiscSets = "INV_Chest_Cloth_17", Glyphs = "INV_Inscription_Tradeskill01",
+                    WorldEpics = "INV_Enchant_VoidCrystal", Mounts = "Ability_Mount_RidingHorse",
+                    Companions = "INV_Pet_BabyBlizzardBear", Tabards = "INV_Shirt_GuildTabard_01",
+                    Legendarys = "INV_Sword_39", Darkmoon = "INV_Misc_Ticket_Darkmoon_01",
+                    GurubashiArena = "INV_Sword_27", FishingExtravaganza = "Trade_Fishing",
+                    LunarFestival = "INV_Misc_ElvenCoins", ValentinesDay = "INV_ValentinesCandy",
+                    Noblegarden = "INV_Egg_01", ChildrensWeek = "INV_Misc_Toy_10",
+                    MidsummerFestival = "Inv_Misc_SummerFest_BrazierOrange", HarvestFestival = "INV_Misc_Food_62",
+                    Halloween = "INV_Misc_Food_59", DayoftheDead = "inv_misc_bone_humanskull_02",
+                    PilgrimsBounty = "inv_thanksgiving_turkey", Brewfest = "INV_Holiday_BrewfestBuff_01",
+                    WinterVeil = "INV_Misc_Gift_01",
+                    ElementalInvasions = "Spell_Nature_ElementalShields", SilithusAbyssal = "INV_Misc_Qirajicrystal_01",
+                    AQOpening = "INV_Misc_Gong_01", ScourgeInvasion = "Spell_Shadow_DeathCoil",
+                }
+                local key = tostring(content):gsub("Wrath$", ""):gsub("BCC$", ""):gsub("Classic$", "")
+                local texture = collectionIcons[key]
+                if texture then entryIcon = "Interface\\Icons\\" .. texture end
+            end
+            if db.selected[1] == "AtlasLootClassic_Crafting" then
+                -- Crafting module keys include client suffixes such as "Wrath"
+                -- (for example AlchemyWrath), so normalize the key before lookup.
+                local professionIcons = {
+                    alchemy = "Interface\\Icons\\Trade_Alchemy",
+                    blacksmithing = "Interface\\Icons\\Trade_BlackSmithing",
+                    enchanting = "Interface\\Icons\\Trade_Engraving",
+                    engineering = "Interface\\Icons\\Trade_Engineering",
+                    tailoring = "Interface\\Icons\\Trade_Tailoring",
+                    leatherworking = "Interface\\Icons\\Trade_Leatherworking",
+                    mining = "Interface\\Icons\\Trade_Mining",
+                    skinning = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01",
+                    herbalism = "Interface\\Icons\\Spell_Nature_NatureTouchGrow",
+                    cooking = "Interface\\Icons\\INV_Misc_Food_15",
+                    firstaid = "Interface\\Icons\\Spell_Holy_SealOfSacrifice",
+                    fishing = "Interface\\Icons\\Trade_Fishing",
+                    jewelcrafting = "Interface\\Icons\\INV_Misc_Gem_01",
+                    inscription = "Interface\\Icons\\INV_Inscription_Tradeskill01",
+                }
+                local professionKey = tostring(content):lower()
+                professionKey = professionKey:gsub("wrath$", ""):gsub("bcc$", ""):gsub("classic$", "")
+                professionKey = professionKey:gsub("[^%a]", "")
+                entryIcon = professionIcons[professionKey] or entryIcon
             elseif db.selected[1] == "AtlasLootClassic_Factions" then
+                -- Use the database content key, not the localized display name.
+                -- This guarantees that each Wrath faction receives its own supplied icon.
+                local factionKey = tostring(content):lower():gsub("wrath$", ""):gsub("bcc$", ""):gsub("classic$", "")
+                factionKey = factionKey:gsub("[^%a]", "")
+                local factionIcons = {
+                    argentcrusade = "Interface\\Icons\\INV_Jewelry_Talisman_08",
+                    frenzyhearttribe = "Interface\\Icons\\Ability_Mount_WhiteDireWolf",
+                    kirintor = "Interface\\Icons\\Achievement_Reputation_KirinTor",
+                    knightsoftheebonblade = "Interface\\Icons\\INV_Sword_126",
+                    theashenverdict = "Interface\\Icons\\INV_Jewelry_Talisman_08",
+                    thekaluak = "Interface\\Icons\\Achievement_Reputation_Tuskarr",
+                    theoracles = "Interface\\Icons\\achievement_reputation_murlocoracle",
+                    thesonsofhodir = "Interface\\Icons\\Spell_Frost_IceShard",
+                    thewyrmrestaccord = "Interface\\Icons\\Achievement_Reputation_WyrmrestTemple",
+                    thesunreavers = "Interface\\Icons\\inv_misc_tabardpvp_02",
+                }
+                entryIcon = factionIcons[factionKey] or entryIcon
                 local factionName = tostring(moduleData[content]:GetName() or ""):lower()
-                if factionName:find("horde", 1, true) then
-                    entryIcon = "Interface\\Icons\\INV_BannerPVP_01"
-                elseif factionName:find("alliance", 1, true) then
-                    entryIcon = "Interface\\Icons\\INV_BannerPVP_02"
+                if not factionIcons[factionKey] then
+                    if factionName:find("horde", 1, true) then
+                        entryIcon = "Interface\\Icons\\INV_BannerPVP_01"
+                    elseif factionName:find("alliance", 1, true) then
+                        entryIcon = "Interface\\Icons\\INV_BannerPVP_02"
+                    end
                 end
             elseif db.selected[1] == "AtlasLootClassic_PvP" then
                 local pvpName = tostring(moduleData[content]:GetName() or ""):lower()
@@ -1718,7 +1805,14 @@ local function ExtraSelectFunction(self, id, arg)
     for count = 1, #difficultys do
         if moduleData[db.selected[2]].items[id][count] then
             local name = moduleData[db.selected[2]].items[id][count].diffName or difficultys[count].name
-            local tt_title = moduleData[db.selected[2]].items[id][count].diffName or difficultys[count].name
+            if db.selected[1] == "AtlasLootClassic_Collections" and db.selected[2] == "TierSets" then
+                local tierName = moduleData[db.selected[2]].items[id].name or ""
+                if tierName:find("ICC", 1, true) then
+                    local levels = { vendor = "251", T10_1 = "264", T10_2 = "277" }
+                    name = levels[difficultys[count].uniqueName] or name
+                end
+            end
+            local tt_title = name
             local tt_text = ""
 
             if Favourites then
@@ -1773,6 +1867,12 @@ end
 -- ################################
 function GUI.Init()
     db = AtlasLoot.db.GUI
+
+    -- Upgrade the previous test-build default (58) to the new default (70).
+    -- Values other than the old default are preserved if the user customized it.
+    if db.expansionIconSize == nil or db.expansionIconSize == 58 then
+        db.expansionIconSize = 78
+    end
 
     -- Apply an opaque, dark default skin even to profiles created by older
     -- versions. Keep font settings/colors untouched (white text remains white).
@@ -2034,7 +2134,7 @@ function GUI:Create()
     frame.titleFrame.version:SetFont(_G["SystemFont_Tiny"]:GetFont(), 12)
     frame.titleFrame.version:SetJustifyH("RIGHT")
     frame.titleFrame.version:SetJustifyV("BOTTOM")
-    frame.titleFrame.version:SetText("V6.1.1 forked by saramon")
+    frame.titleFrame.version:SetText("V6.1.3 forked by saramon")
 
     frame.titleFrame.newVersion = frame.titleFrame:CreateFontString(nil, "ARTWORK")
     frame.titleFrame.newVersion:SetPoint("LEFT", frame.titleFrame, "LEFT", 5, 1)
@@ -2086,14 +2186,15 @@ function GUI:Create()
     frame.gameVersionLogo:SetTexture(538639)
     frame.gameVersionLogo:SetPoint("CENTER", frame.gameVersionButton, "CENTER")
     frame.gameVersionButton.texture = frame.gameVersionLogo
-    -- Set a safe size before the first frame is shown; the option refresh may
-    -- run later, but must never expose the texture's intrinsic oversized size.
-    frame.gameVersionLogo:SetSize(48, 24)
+    -- Keep the expansion logo size user-configurable from AtlasLoot settings.
+    local initialExpansionIconSize = tonumber(db and db.expansionIconSize) or 78
+    frame.gameVersionLogo:SetSize(initialExpansionIconSize, initialExpansionIconSize * 0.5)
     function GUI.RefreshExpansionIconSize()
-        local size = 48
+        local size = tonumber(db and db.expansionIconSize) or 78
+        size = math.max(24, math.min(90, size))
         if GUI.frame and GUI.frame.gameVersionButton and GUI.frame.gameVersionLogo then
             GUI.frame.gameVersionLogo:SetSize(size, size * 0.5)
-            GUI.frame.gameVersionButton:SetSize(64, 32)
+            GUI.frame.gameVersionButton:SetSize(size + 6, size * 0.5 + 6)
         end
     end
     GUI.RefreshExpansionIconSize()

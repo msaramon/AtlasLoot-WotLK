@@ -28,9 +28,9 @@ local RAID25_DIFF = data:AddDifficulty("25RAID")
 local RAID10H_DIFF = data:AddDifficulty("10RAIDH") -- just for sorting here :)
 local RAID25H_DIFF = data:AddDifficulty("25RAIDH") -- just for sorting here :)
 
-local VENDOR_DIFF = data:AddDifficulty(AL["Vendor"], "vendor", 0)
-local T10_1_DIFF = data:AddDifficulty(AL["10H / 25 / 25H"], "T10_1", 0)
-local T10_2_DIFF = data:AddDifficulty(AL["25 Raid Heroic"], "T10_2", 0)
+local VENDOR_DIFF = data:AddDifficulty("251", "vendor", 0)
+local T10_1_DIFF = data:AddDifficulty("264", "T10_1", 0)
+local T10_2_DIFF = data:AddDifficulty("277", "T10_2", 0)
 
 
 local NORMAL_ITTYPE = data:AddItemTableType("Item", "Item")
@@ -335,6 +335,7 @@ local T10_SET = {
     --ContentPhaseBC = 6,
     IgnoreAsSource = true,
     [VENDOR_DIFF] = {
+        diffName = "251",
         { 1,  3000884 },   -- Warlock
         { 3,  3000885 },   -- Priest / Heal
         { 4,  3000886 },   -- Priest / Shadow
@@ -356,6 +357,7 @@ local T10_SET = {
         { 28, 3000900 },   -- Paladin / DD
     },
     [T10_1_DIFF] = {
+        diffName = "264",
         { 1,  3250884 },   -- Warlock
         { 3,  3250885 },   -- Priest / Heal
         { 4,  3250886 },   -- Priest / Shadow
@@ -377,6 +379,7 @@ local T10_SET = {
         { 28, 3250900 },   -- Paladin / DD
     },
     [T10_2_DIFF] = {
+        diffName = "277",
         { 1,  3251884 },   -- Warlock
         { 3,  3251885 },   -- Priest / Heal
         { 4,  3251886 },   -- Priest / Shadow

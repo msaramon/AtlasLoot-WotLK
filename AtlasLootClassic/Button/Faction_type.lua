@@ -91,6 +91,16 @@ local FACTION_IMAGES = {
 
 	-- Wrath
 	[1037] = "Interface\\Icons\\INV_BannerPVP_02", -- Alliance Vanguard
+	[1106] = "Interface\\Icons\\INV_Jewelry_Talisman_08", -- Argent Crusade
+	[1104] = "Interface\\Icons\\Ability_Mount_WhiteDireWolf", -- Frenzyheart Tribe
+	[1090] = "Interface\\Icons\\Achievement_Reputation_KirinTor", -- Kirin Tor
+	[1098] = "Interface\\Icons\\INV_Sword_126", -- Knights of the Ebon Blade
+	[1156] = "Interface\\Icons\\INV_Jewelry_Talisman_08", -- The Ashen Verdict
+	[1073] = "Interface\\Icons\\Achievement_Reputation_Tuskarr", -- The Kalu'ak
+	[1105] = "Interface\\Icons\\achievement_reputation_murlocoracle", -- The Oracles
+	[1119] = "Interface\\Icons\\Spell_Frost_IceShard", -- The Sons of Hodir
+	[1091] = "Interface\\Icons\\Achievement_Reputation_WyrmrestTemple", -- The Wyrmrest Accord
+	[1124] = "Interface\\Icons\\inv_misc_tabardpvp_02", -- The Sunreavers
 }
 
 -- Name fallbacks

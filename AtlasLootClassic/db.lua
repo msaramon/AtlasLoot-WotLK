@@ -34,6 +34,7 @@ AtlasLoot.AtlasLootDBDefaults = {
 			classFilter = false,
 			autoselect = true,
 			ExpansionIcon = true,
+			expansionIconSize = 78,
 			dropdownStyle = {
 				size = 12,
 				rowHeight = 19,
