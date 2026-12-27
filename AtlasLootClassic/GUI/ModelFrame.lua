@@ -41,7 +41,25 @@ local function ApplyModelScale(m)
     end
 end
 
+-- Per-boss framing overrides. These only affect the model's size and
+-- vertical placement inside the preview; NPC IDs and model assets stay intact.
+local BOSS_FRAME_OVERRIDES = {
+    amanitar = { scale = 0.48, z = 0.04 },
+    trollgore = { scale = 0.46, z = 0.04 },
+    theprophettharonja = { scale = 0.46, z = 0.04 },
+    tharonja = { scale = 0.46, z = 0.04 },
+    krystallus = { scale = 0.38, z = 0.06 },
+    meathook = { scale = 0.46, z = 0.04 },
+}
+
+local function GetBossFrameOverride(name)
+    local bossKey = tostring(name or ""):lower():gsub("[^%a]", "")
+    return BOSS_FRAME_OVERRIDES[bossKey]
+end
+
 local function GetModelBaseScale(info, name)
+    local bossOverride = GetBossFrameOverride(name)
+    if bossOverride then return bossOverride.scale end
     local key = (tostring(info or "") .. " " .. tostring(name or "")):lower()
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
@@ -109,12 +127,13 @@ local function ClearButtonList()
 	end
 end
 
-local function NormalizeModel(m)
+local function NormalizeModel(m, name)
 	ApplyModelScale(m)
-	if m.SetPosition then pcall(m.SetPosition, m, 0, 0, 0) end
+    local bossOverride = GetBossFrameOverride(name)
+    currentVerticalOffset = bossOverride and bossOverride.z or 0
+	if m.SetPosition then pcall(m.SetPosition, m, 0, 0, currentVerticalOffset) end
 	if m.SetFacing then currentFacing = 0; pcall(m.SetFacing, m, currentFacing) end
 	currentPitch = 0
-	currentVerticalOffset = 0
 	if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
 	if m.SetRotation then pcall(m.SetRotation, m, 0) end
 	CaptureCamera(m)
@@ -253,7 +272,7 @@ local function RetryCreatureWithCache(m, info, buttonName)
     end
     if hasModel then
         currentBaseScale = GetModelBaseScale(info, buttonName)
-        NormalizeModel(m)
+        NormalizeModel(m, buttonName)
         return true
     end
     if type(path) == "string" then LoadModelPath(m, path) end
@@ -273,7 +292,7 @@ function ModelFrame.ButtonOnClick(self)
 		if loaded then
 			currentZoom = 1.0
 			currentBaseScale = GetModelBaseScale(info, self.name)
-			NormalizeModel(model)
+			NormalizeModel(model, self.name)
             pendingCreatureRetry = type(info) == "table" and { info = info, name = self.name, elapsed = 0 } or nil
 			ModelFrame.creatureDisplayID = info
 		else
