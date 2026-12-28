@@ -34,6 +34,41 @@ local currentBaseScale = 1.0
 local cameraBase = nil
 local cameraTarget = nil
 local pendingCreatureRetry = nil
+local currentIsDragon = false
+
+-- Dragon-only camera profile. Uses the model's authored full-body camera
+-- (camera 1, the same class of view used by dressing-room style previews)
+-- instead of guessing camera coordinates from APIs not exposed on every 3.3.5 client.
+local DRAGON_CAMERA = {
+    cameraIndex = 1,
+    baseScale = 0.30,
+    hugeScale = 0.22,
+    pitchLimit = 0.65,
+    rotateSpeed = 0.010,
+    pitchSpeed = 0.006,
+    panSpeed = 0.010,
+    minZoom = 0.65,
+    maxZoom = 2.00,
+}
+
+local function IsDragonModel(info, name)
+    local key = (tostring(name or "") .. " " .. tostring(info or "")):lower()
+    if type(info) == "table" then
+        key = key .. " " .. tostring(info[3] or "")
+    end
+    return key:find("dragon", 1, true) or key:find("drake", 1, true)
+        or key:find("wyrm", 1, true) or key:find("frostwurm", 1, true)
+        or key:find("sapphiron", 1, true) or key:find("sindragosa", 1, true)
+        or key:find("valithria", 1, true)
+end
+
+local function ApplyDragonCamera(m)
+    if not m then return end
+    -- Camera 1 is the authored full-body camera; camera 0 is the tight portrait.
+    if m.SetCamera then pcall(m.SetCamera, m, DRAGON_CAMERA.cameraIndex) end
+    if m.SetFacing then pcall(m.SetFacing, m, currentFacing) end
+    if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
+end
 
 local function ApplyModelScale(m)
     if m and m.SetModelScale then
@@ -62,9 +97,9 @@ local function GetModelBaseScale(info, name)
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
     -- remains a multiplier and is deliberately not reset by mouse interaction.
-    if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return 0.12 end
-    if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.16 end
-    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return 0.19 end
+    if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return DRAGON_CAMERA.hugeScale end
+    if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.25 end
+    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return DRAGON_CAMERA.baseScale end
     if key:find("iron giant", 1, true) or key:find("irongiant", 1, true) then return 0.32 end
     if key:find("giant", 1, true) or key:find("titan", 1, true) or key:find("kraken", 1, true) then return 0.34 end
     if key:find("marrowgar", 1, true) or key:find("festergut", 1, true) or key:find("rotface", 1, true) then return 0.46 end
@@ -136,7 +171,14 @@ local function NormalizeModel(m, name)
     currentPitch = 0
     if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
     if m.SetRotation then pcall(m.SetRotation, m, 0) end
-    CaptureCamera(m)
+    if currentIsDragon then
+        -- Do not use the generic/custom-camera path for dragons. Their M2
+        -- camera 1 is the reliable full-body view on the 3.3.5 PlayerModel.
+        ApplyDragonCamera(m)
+        cameraBase, cameraTarget = nil, nil
+    else
+        CaptureCamera(m)
+    end
 end
 
 local function ClearModel(m)
