@@ -2,6 +2,16 @@
 
 A community-maintained version of AtlasLootClassic adapted for **World of Warcraft: Wrath of the Lich King (3.3.5a)**.
 
+## Screenshots
+
+A look at AtlasLoot running in-game:
+
+<p align="center">
+  <img src="docs/images/atlasloot1.png" alt="AtlasLoot screenshot 1" width="32%">
+  <img src="docs/images/atlasloot2.png" alt="AtlasLoot screenshot 2" width="32%">
+  <img src="docs/images/atlasloot3.png" alt="AtlasLoot screenshot 3" width="32%">
+</p>
+
 ## About the Project
 
 This project aims to bring AtlasLootClassic functionality to the WoW WotLK 3.3.5a client.
