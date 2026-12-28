@@ -91,7 +91,17 @@ end
 
 local function CaptureCamera(m, dragonModel)
     cameraBase, cameraTarget = nil, nil
-    if m and m.GetCameraPosition and m.GetCameraTarget then
+    if not m then return end
+
+    -- Dragon M2 files can have an authored default camera aimed from below
+    -- the creature. Camera 1 is the standard full-body movable camera.
+    -- Select it before reading camera coordinates; do not inherit the
+    -- model's cinematic/underside camera as the starting view.
+    if dragonModel and m.SetCamera then
+        pcall(m.SetCamera, m, 1)
+    end
+
+    if m.GetCameraPosition and m.GetCameraTarget then
         local ok1, x, y, z = pcall(m.GetCameraPosition, m)
         local ok2, tx, ty, tz = pcall(m.GetCameraTarget, m)
         if ok1 and ok2 and type(x) == "number" and type(y) == "number" and type(z) == "number"
@@ -99,24 +109,10 @@ local function CaptureCamera(m, dragonModel)
             local dx, dy, dz = x - tx, y - ty, z - tz
             local radius = math.sqrt(dx * dx + dy * dy + dz * dz)
             if radius > 0.001 then
-                local yaw = math.atan2(dy, dx)
-                local pitch = math.atan2(dz, math.sqrt(dx * dx + dy * dy))
-                -- Dragon M2 cameras often load below the head/chest and look
-                -- upward. Reframe the whole family from a slightly elevated,
-                -- farther viewpoint aimed higher toward the head.
-                if dragonModel then
-                    -- The previous target offset moved the creature downward
-                    -- in the viewport. Aim lower on the body and place the
-                    -- camera clearly above the target so the face is viewed
-                    -- from the front/top rather than from underneath.
-                    radius = radius * 1.22
-                    tz = tz - radius * 0.12
-                    pitch = 0.48
-                end
-                cameraBase = { x = x, y = y, z = z, radius = radius, yaw = yaw, pitch = pitch }
+                cameraBase = { x = x, y = y, z = z, radius = radius,
+                    yaw = math.atan2(dy, dx), pitch = math.atan2(dz, math.sqrt(dx * dx + dy * dy)) }
                 cameraTarget = { x = tx, y = ty, z = tz }
                 if m.MakeCurrentCameraCustom then pcall(m.MakeCurrentCameraCustom, m) end
-                if dragonModel then ApplyCameraPitch(m) end
             end
         end
     end
