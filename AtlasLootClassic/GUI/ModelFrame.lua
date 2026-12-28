@@ -57,14 +57,31 @@ local function GetBossPositionOverride(name)
     return BOSS_POSITION_OVERRIDES[bossKey]
 end
 
+local function GetModelKey(info, name)
+    local modelPath = type(info) == "table" and info[3] or info
+    local displayID = type(info) == "table" and tonumber(info[2]) or tonumber(info)
+    if type(modelPath) ~= "string" and displayID and AtlasLootBossDisplayPathDB then
+        modelPath = AtlasLootBossDisplayPathDB[displayID]
+    end
+    return (tostring(modelPath or "") .. " " .. tostring(name or "")):lower()
+end
+
+local function IsDragonModel(info, name)
+    local key = GetModelKey(info, name)
+    return key:find("dragon", 1, true) or key:find("drake", 1, true)
+        or key:find("wyrm", 1, true) or key:find("wurm", 1, true)
+        or key:find("sapphiron", 1, true) or key:find("sindragosa", 1, true)
+        or key:find("valithria", 1, true) or key:find("eregos", 1, true)
+end
+
 local function GetModelBaseScale(info, name)
-    local key = (tostring(info or "") .. " " .. tostring(name or "")):lower()
+    local key = GetModelKey(info, name)
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
     -- remains a multiplier and is deliberately not reset by mouse interaction.
     if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return 0.12 end
     if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.16 end
-    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return 0.19 end
+    if IsDragonModel(info, name) then return 0.19 end
     if key:find("iron giant", 1, true) or key:find("irongiant", 1, true) then return 0.32 end
     if key:find("giant", 1, true) or key:find("titan", 1, true) or key:find("kraken", 1, true) then return 0.34 end
     if key:find("marrowgar", 1, true) or key:find("festergut", 1, true) or key:find("rotface", 1, true) then return 0.46 end
@@ -72,7 +89,7 @@ local function GetModelBaseScale(info, name)
     return 0.64
 end
 
-local function CaptureCamera(m)
+local function CaptureCamera(m, dragonModel)
     cameraBase, cameraTarget = nil, nil
     if m and m.GetCameraPosition and m.GetCameraTarget then
         local ok1, x, y, z = pcall(m.GetCameraPosition, m)
@@ -82,10 +99,20 @@ local function CaptureCamera(m)
             local dx, dy, dz = x - tx, y - ty, z - tz
             local radius = math.sqrt(dx * dx + dy * dy + dz * dz)
             if radius > 0.001 then
-                cameraBase = { x = x, y = y, z = z, radius = radius,
-                    yaw = math.atan2(dy, dx), pitch = math.atan2(dz, math.sqrt(dx * dx + dy * dy)) }
+                local yaw = math.atan2(dy, dx)
+                local pitch = math.atan2(dz, math.sqrt(dx * dx + dy * dy))
+                -- Dragon M2 cameras often load below the head/chest and look
+                -- upward. Reframe the whole family from a slightly elevated,
+                -- farther viewpoint aimed higher toward the head.
+                if dragonModel then
+                    radius = radius * 1.35
+                    tz = tz + radius * 0.22
+                    pitch = 0.16
+                end
+                cameraBase = { x = x, y = y, z = z, radius = radius, yaw = yaw, pitch = pitch }
                 cameraTarget = { x = tx, y = ty, z = tz }
                 if m.MakeCurrentCameraCustom then pcall(m.MakeCurrentCameraCustom, m) end
+                if dragonModel then ApplyCameraPitch(m) end
             end
         end
     end
@@ -136,7 +163,7 @@ local function NormalizeModel(m, name)
     currentPitch = 0
     if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
     if m.SetRotation then pcall(m.SetRotation, m, 0) end
-    CaptureCamera(m)
+    CaptureCamera(m, IsDragonModel(ModelFrame.creatureDisplayID, name))
 end
 
 local function ClearModel(m)
