@@ -34,6 +34,7 @@ local currentBaseScale = 1.0
 local cameraBase = nil
 local cameraTarget = nil
 local pendingCreatureRetry = nil
+local pendingDragonCamera = nil
 
 local function ApplyModelScale(m)
     if m and m.SetModelScale then
@@ -163,7 +164,12 @@ local function NormalizeModel(m, name, info)
     currentPitch = 0
     if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
     if m.SetRotation then pcall(m.SetRotation, m, 0) end
-    CaptureCamera(m, IsDragonModel(info, name))
+    local dragonModel = IsDragonModel(info, name)
+    CaptureCamera(m, dragonModel)
+    -- SetModel/SetCreature can finish asynchronously on 3.3.5a. The model
+    -- may replace its authored camera after NormalizeModel has run, so
+    -- re-select the full-body camera after the asset has had time to load.
+    pendingDragonCamera = dragonModel and { elapsed = 0, attempts = 0 } or nil
 end
 
 local function ClearModel(m)
@@ -466,6 +472,17 @@ function ModelFrame:Create()
 		dragButton = nil
 	end)
 	frame:SetScript("OnUpdate", function(self, elapsed)
+        if pendingDragonCamera then
+            pendingDragonCamera.elapsed = pendingDragonCamera.elapsed + (elapsed or 0)
+            if pendingDragonCamera.elapsed >= 0.20 then
+                pendingDragonCamera.elapsed = 0
+                pendingDragonCamera.attempts = pendingDragonCamera.attempts + 1
+                CaptureCamera(self, true)
+                if pendingDragonCamera.attempts >= 5 then
+                    pendingDragonCamera = nil
+                end
+            end
+        end
         if pendingCreatureRetry then
             local retry = pendingCreatureRetry
             retry.elapsed = retry.elapsed + (elapsed or 0)
@@ -542,6 +559,7 @@ function ModelFrame:SetDisplayID(displayID)
     wipe(Creatures)
     ModelFrame.SelectedCreature = nil
     pendingCreatureRetry = nil
+    pendingDragonCamera = nil
     if not displayID then
         ModelFrame.frame:Hide()
         return
@@ -560,6 +578,7 @@ function ModelFrame.Clear()
 		ClearModel(ModelFrame.frame)
 		ModelFrame.creatureDisplayID = nil
         pendingCreatureRetry = nil
+        pendingDragonCamera = nil
 		ModelFrame.frame:Hide()
 	end
 end
