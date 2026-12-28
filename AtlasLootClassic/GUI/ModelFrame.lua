@@ -152,7 +152,7 @@ local function ClearButtonList()
 	end
 end
 
-local function NormalizeModel(m, name)
+local function NormalizeModel(m, name, info)
     ApplyModelScale(m)
     local bossPosition = GetBossPositionOverride(name)
     local positionX = bossPosition and bossPosition.x or 0
@@ -163,7 +163,7 @@ local function NormalizeModel(m, name)
     currentPitch = 0
     if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
     if m.SetRotation then pcall(m.SetRotation, m, 0) end
-    CaptureCamera(m, IsDragonModel(ModelFrame.creatureDisplayID, name))
+    CaptureCamera(m, IsDragonModel(info, name))
 end
 
 local function ClearModel(m)
@@ -299,7 +299,7 @@ local function RetryCreatureWithCache(m, info, buttonName)
     end
     if hasModel then
         currentBaseScale = GetModelBaseScale(info, buttonName)
-        NormalizeModel(m, buttonName)
+        NormalizeModel(m, buttonName, info)
         return true
     end
     if type(path) == "string" then LoadModelPath(m, path) end
