@@ -105,9 +105,13 @@ local function CaptureCamera(m, dragonModel)
                 -- upward. Reframe the whole family from a slightly elevated,
                 -- farther viewpoint aimed higher toward the head.
                 if dragonModel then
-                    radius = radius * 1.35
-                    tz = tz + radius * 0.22
-                    pitch = 0.16
+                    -- The previous target offset moved the creature downward
+                    -- in the viewport. Aim lower on the body and place the
+                    -- camera clearly above the target so the face is viewed
+                    -- from the front/top rather than from underneath.
+                    radius = radius * 1.22
+                    tz = tz - radius * 0.12
+                    pitch = 0.48
                 end
                 cameraBase = { x = x, y = y, z = z, radius = radius, yaw = yaw, pitch = pitch }
                 cameraTarget = { x = tx, y = ty, z = tz }
