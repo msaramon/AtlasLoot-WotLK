@@ -43,9 +43,7 @@ local DRAGON_CAMERA = {
     cameraIndex = 1,
     baseScale = 0.30,
     hugeScale = 0.22,
-    pitchLimit = 0.65,
     rotateSpeed = 0.010,
-    pitchSpeed = 0.006,
     panSpeed = 0.010,
     minZoom = 0.65,
     maxZoom = 2.00,
@@ -67,7 +65,6 @@ local function ApplyDragonCamera(m)
     -- Camera 1 is the authored full-body camera; camera 0 is the tight portrait.
     if m.SetCamera then pcall(m.SetCamera, m, DRAGON_CAMERA.cameraIndex) end
     if m.SetFacing then pcall(m.SetFacing, m, currentFacing) end
-    if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
 end
 
 local function ApplyModelScale(m)
