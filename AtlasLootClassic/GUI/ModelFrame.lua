@@ -331,6 +331,7 @@ function ModelFrame.ButtonOnClick(self)
 	if model and info ~= nil then
         currentZoom = 1.0
         currentFacing, currentPitch, currentVerticalOffset = 0, 0, 0
+        currentIsDragon = IsDragonModel(info, self.name) and true or false
         dragging, dragButton = false, nil
 		ClearModel(model)
 		local loaded = TryLoadModel(model, info)
@@ -459,14 +460,16 @@ function ModelFrame:Create()
 	frame:EnableMouse(true)
 	frame:EnableMouseWheel(true)
 	frame:SetScript("OnMouseWheel", function(self, delta)
-		currentZoom = math.max(0.35, math.min(3.0, currentZoom + delta * 0.10))
+        local minZoom = currentIsDragon and DRAGON_CAMERA.minZoom or 0.35
+        local maxZoom = currentIsDragon and DRAGON_CAMERA.maxZoom or 3.0
+        currentZoom = math.max(minZoom, math.min(maxZoom, currentZoom + delta * 0.10))
 		ApplyModelScale(self)
 	end)
 	-- Dressing-Room style 3D controls:
 	-- Left drag = orbit horizontally and vertically; right drag = move model up/down.
 	frame:SetScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" or button == "RightButton" then
-			if not cameraBase then CaptureCamera(self) end
+            if not currentIsDragon and not cameraBase then CaptureCamera(self) end
 			dragging = true
 			dragButton = button
 			dragX, dragY = GetCursorPosition()
@@ -510,20 +513,24 @@ function ModelFrame:Create()
 		local dx, dy = (x - dragX) / scale, (y - dragY) / scale
 		dragX, dragY = x, y
 		if dragButton == "LeftButton" then
-			currentFacing = currentFacing + dx * 0.01
-			-- Vertical left-drag orbits the camera over/under the model rather
-			-- than tilting the creature mesh. This allows top/bottom inspection.
-			currentPitch = math.max(-1.35, math.min(1.35, currentPitch + dy * 0.008))
-			if self.SetFacing then pcall(self.SetFacing, self, currentFacing) end
-			if cameraBase and cameraTarget then
-				ApplyCameraPitch(self)
-			elseif self.SetPitch then
-				-- Compatibility fallback for client builds without custom-camera APIs.
-				pcall(self.SetPitch, self, currentPitch)
-			end
+            if currentIsDragon then
+                currentFacing = currentFacing + dx * DRAGON_CAMERA.rotateSpeed
+                currentPitch = math.max(-DRAGON_CAMERA.pitchLimit,
+                    math.min(DRAGON_CAMERA.pitchLimit, currentPitch + dy * DRAGON_CAMERA.pitchSpeed))
+                ApplyDragonCamera(self)
+            else
+                currentFacing = currentFacing + dx * 0.01
+                currentPitch = math.max(-1.35, math.min(1.35, currentPitch + dy * 0.008))
+                if self.SetFacing then pcall(self.SetFacing, self, currentFacing) end
+                if cameraBase and cameraTarget then
+                    ApplyCameraPitch(self)
+                elseif self.SetPitch then
+                    pcall(self.SetPitch, self, currentPitch)
+                end
+            end
 		elseif dragButton == "RightButton" then
-			currentVerticalOffset = currentVerticalOffset + dy * 0.01
-			if self.SetPosition then pcall(self.SetPosition, self, 0, 0, currentVerticalOffset) end
+            currentVerticalOffset = currentVerticalOffset + dy * (currentIsDragon and DRAGON_CAMERA.panSpeed or 0.01)
+            if self.SetPosition then pcall(self.SetPosition, self, 0, 0, currentVerticalOffset) end
 		end
 	end)
 	frame.Refresh = ModelFrame.Refresh
