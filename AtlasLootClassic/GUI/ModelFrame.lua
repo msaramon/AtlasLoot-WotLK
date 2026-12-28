@@ -34,7 +34,6 @@ local currentBaseScale = 1.0
 local cameraBase = nil
 local cameraTarget = nil
 local pendingCreatureRetry = nil
-local pendingDragonCamera = nil
 
 local function ApplyModelScale(m)
     if m and m.SetModelScale then
@@ -58,31 +57,14 @@ local function GetBossPositionOverride(name)
     return BOSS_POSITION_OVERRIDES[bossKey]
 end
 
-local function GetModelKey(info, name)
-    local modelPath = type(info) == "table" and info[3] or info
-    local displayID = type(info) == "table" and tonumber(info[2]) or tonumber(info)
-    if type(modelPath) ~= "string" and displayID and AtlasLootBossDisplayPathDB then
-        modelPath = AtlasLootBossDisplayPathDB[displayID]
-    end
-    return (tostring(modelPath or "") .. " " .. tostring(name or "")):lower()
-end
-
-local function IsDragonModel(info, name)
-    local key = GetModelKey(info, name)
-    return key:find("dragon", 1, true) or key:find("drake", 1, true)
-        or key:find("wyrm", 1, true) or key:find("wurm", 1, true)
-        or key:find("sapphiron", 1, true) or key:find("sindragosa", 1, true)
-        or key:find("valithria", 1, true) or key:find("eregos", 1, true)
-end
-
 local function GetModelBaseScale(info, name)
-    local key = GetModelKey(info, name)
+    local key = (tostring(info or "") .. " " .. tostring(name or "")):lower()
     -- WoW 3.3.5a does not expose an M2 model's bounding box to Lua.
     -- Use model-family framing defaults as an automatic first fit; user zoom
     -- remains a multiplier and is deliberately not reset by mouse interaction.
     if key:find("frostwurm", 1, true) or key:find("sapphiron", 1, true) then return 0.12 end
     if key:find("sindragosa", 1, true) or key:find("valithria", 1, true) then return 0.16 end
-    if IsDragonModel(info, name) then return 0.19 end
+    if key:find("dragon", 1, true) or key:find("wyrm", 1, true) or key:find("drake", 1, true) then return 0.19 end
     if key:find("iron giant", 1, true) or key:find("irongiant", 1, true) then return 0.32 end
     if key:find("giant", 1, true) or key:find("titan", 1, true) or key:find("kraken", 1, true) then return 0.34 end
     if key:find("marrowgar", 1, true) or key:find("festergut", 1, true) or key:find("rotface", 1, true) then return 0.46 end
@@ -90,19 +72,9 @@ local function GetModelBaseScale(info, name)
     return 0.64
 end
 
-local function CaptureCamera(m, dragonModel)
+local function CaptureCamera(m)
     cameraBase, cameraTarget = nil, nil
-    if not m then return end
-
-    -- Dragon M2 files can have an authored default camera aimed from below
-    -- the creature. Camera 1 is the standard full-body movable camera.
-    -- Select it before reading camera coordinates; do not inherit the
-    -- model's cinematic/underside camera as the starting view.
-    if dragonModel and m.SetCamera then
-        pcall(m.SetCamera, m, 1)
-    end
-
-    if m.GetCameraPosition and m.GetCameraTarget then
+    if m and m.GetCameraPosition and m.GetCameraTarget then
         local ok1, x, y, z = pcall(m.GetCameraPosition, m)
         local ok2, tx, ty, tz = pcall(m.GetCameraTarget, m)
         if ok1 and ok2 and type(x) == "number" and type(y) == "number" and type(z) == "number"
@@ -153,7 +125,7 @@ local function ClearButtonList()
 	end
 end
 
-local function NormalizeModel(m, name, info)
+local function NormalizeModel(m, name)
     ApplyModelScale(m)
     local bossPosition = GetBossPositionOverride(name)
     local positionX = bossPosition and bossPosition.x or 0
@@ -164,12 +136,7 @@ local function NormalizeModel(m, name, info)
     currentPitch = 0
     if m.SetPitch then pcall(m.SetPitch, m, currentPitch) end
     if m.SetRotation then pcall(m.SetRotation, m, 0) end
-    local dragonModel = IsDragonModel(info, name)
-    CaptureCamera(m, dragonModel)
-    -- SetModel/SetCreature can finish asynchronously on 3.3.5a. The model
-    -- may replace its authored camera after NormalizeModel has run, so
-    -- re-select the full-body camera after the asset has had time to load.
-    pendingDragonCamera = dragonModel and { elapsed = 0, attempts = 0 } or nil
+    CaptureCamera(m)
 end
 
 local function ClearModel(m)
@@ -305,7 +272,7 @@ local function RetryCreatureWithCache(m, info, buttonName)
     end
     if hasModel then
         currentBaseScale = GetModelBaseScale(info, buttonName)
-        NormalizeModel(m, buttonName, info)
+        NormalizeModel(m, buttonName)
         return true
     end
     if type(path) == "string" then LoadModelPath(m, path) end
@@ -472,17 +439,6 @@ function ModelFrame:Create()
 		dragButton = nil
 	end)
 	frame:SetScript("OnUpdate", function(self, elapsed)
-        if pendingDragonCamera then
-            pendingDragonCamera.elapsed = pendingDragonCamera.elapsed + (elapsed or 0)
-            if pendingDragonCamera.elapsed >= 0.20 then
-                pendingDragonCamera.elapsed = 0
-                pendingDragonCamera.attempts = pendingDragonCamera.attempts + 1
-                CaptureCamera(self, true)
-                if pendingDragonCamera.attempts >= 5 then
-                    pendingDragonCamera = nil
-                end
-            end
-        end
         if pendingCreatureRetry then
             local retry = pendingCreatureRetry
             retry.elapsed = retry.elapsed + (elapsed or 0)
@@ -559,7 +515,6 @@ function ModelFrame:SetDisplayID(displayID)
     wipe(Creatures)
     ModelFrame.SelectedCreature = nil
     pendingCreatureRetry = nil
-    pendingDragonCamera = nil
     if not displayID then
         ModelFrame.frame:Hide()
         return
@@ -578,7 +533,6 @@ function ModelFrame.Clear()
 		ClearModel(ModelFrame.frame)
 		ModelFrame.creatureDisplayID = nil
         pendingCreatureRetry = nil
-        pendingDragonCamera = nil
 		ModelFrame.frame:Hide()
 	end
 end
